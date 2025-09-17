@@ -1,0 +1,83 @@
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+
+# compiled output
+dist
+tmp
+/out-tsc
+
+.qodo
+# dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# misc
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+Thumbs.db
+
+.nx/
+
+# Logs
+log
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+
+# dotenv environment variable files
+.env
+.env.development
+.env.test.local
+.env.production
+.env.local
+.env.worker
+.env.webhook
+.env.kafkaWorker
+.env.swagger
+
+apps/api/.env.development
+apps/api/.env.webhook
+apps/api/.env.worker
+
+apps/mobile-api/.env.development
+
+apps/payment/.env.development
+
+log/*
+
+.nx/cache
+.vscode/settings.json
+
+.qodo
+
+pulsar_data/*
+nodemon.json
+
