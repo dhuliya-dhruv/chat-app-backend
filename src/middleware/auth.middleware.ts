@@ -32,7 +32,7 @@ export const authenticate = async (
   try {
     // Get token from Authorization header
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       res.status(401).json({ error: 'No token provided' });
       return;
@@ -42,6 +42,11 @@ export const authenticate = async (
 
     // Verify token
     const payload = verifyAccessToken(token);
+
+    if (!payload || !payload.userId) {
+      res.status(401).json({ error: 'Invalid or expired token' });
+      return;
+    }
 
     // Check if user still exists
     const user = await User.findByPk(payload.userId, {
@@ -73,7 +78,7 @@ export const optionalAuth = async (
 ): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       next();
       return;
@@ -89,7 +94,7 @@ export const optionalAuth = async (
     if (user) {
       req.user = user.toJSON();
     }
-    
+
     next();
   } catch (error) {
     // Continue without authentication

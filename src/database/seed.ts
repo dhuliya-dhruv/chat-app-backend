@@ -3,26 +3,26 @@
  * Creates demo users and chats for testing
  */
 
-import dotenv from 'dotenv';
-import { sequelize, testConnection } from './config';
-import { User, Chat, ChatParticipant, Message, MessageStatus } from '../models';
-import { DeliveryStatus } from '../models/MessageStatus.model';
-import { MessageType } from '../models/Message.model';
-import { logger } from '../utils/logger';
-import { Op } from 'sequelize';
+import dotenv from "dotenv";
+import { sequelize, testConnection } from "./config";
+import { User, Chat, ChatParticipant, Message, MessageStatus } from "../models";
+import { DeliveryStatus } from "../models/MessageStatus.model";
+import { MessageType } from "../models/Message.model";
+import { logger } from "../utils/logger";
+import { Op } from "sequelize";
 
 dotenv.config();
 
 const seedDatabase = async () => {
   try {
-    logger.info('🌱 Starting database seed...');
+    logger.info("🌱 Starting database seed...");
 
     // Test connection
     await testConnection();
 
     // Clear existing data (optional - be careful in production!)
-    if (process.env.NODE_ENV === 'development') {
-      logger.info('🧹 Clearing existing data...');
+    if (process.env.NODE_ENV === "development") {
+      logger.info("🧹 Clearing existing data...");
       await MessageStatus.destroy({ where: {} });
       await Message.destroy({ where: {} });
       await ChatParticipant.destroy({ where: {} });
@@ -31,43 +31,46 @@ const seedDatabase = async () => {
     }
 
     // Create demo users with individualHooks to trigger password hashing
-    const users = await User.bulkCreate([
-      {
-        email: 'john@example.com',
-        username: 'john_doe',
-        password: 'password123',
-        bio: 'Hey there! I am using WhatsApp.',
-        isOnline: false,
-      },
-      {
-        email: 'jane@example.com',
-        username: 'jane_smith',
-        password: 'password123',
-        bio: 'Available',
-        isOnline: false,
-      },
-      {
-        email: 'bob@example.com',
-        username: 'bob_wilson',
-        password: 'password123',
-        bio: 'Busy',
-        isOnline: false,
-      },
-      {
-        email: 'alice@example.com',
-        username: 'alice_wonder',
-        password: 'password123',
-        bio: 'In a meeting',
-        isOnline: false,
-      },
-      {
-        email: 'charlie@example.com',
-        username: 'charlie_brown',
-        password: 'password123',
-        bio: 'Living the dream!',
-        isOnline: false,
-      },
-    ], { individualHooks: true });
+    const users = await User.bulkCreate(
+      [
+        {
+          email: "john@example.com",
+          username: "john_doe",
+          password: "password123",
+          bio: "Hey there! I am using WhatsApp.",
+          isOnline: false,
+        },
+        {
+          email: "jane@example.com",
+          username: "jane_smith",
+          password: "password123",
+          bio: "Available",
+          isOnline: false,
+        },
+        {
+          email: "bob@example.com",
+          username: "bob_wilson",
+          password: "password123",
+          bio: "Busy",
+          isOnline: false,
+        },
+        {
+          email: "alice@example.com",
+          username: "alice_wonder",
+          password: "password123",
+          bio: "In a meeting",
+          isOnline: false,
+        },
+        {
+          email: "charlie@example.com",
+          username: "charlie_brown",
+          password: "password123",
+          bio: "Living the dream!",
+          isOnline: false,
+        },
+      ],
+      { individualHooks: true }
+    );
 
     logger.info(`✅ Created ${users.length} demo users`);
 
@@ -90,11 +93,11 @@ const seedDatabase = async () => {
       { chatId: directChat2.id, userId: users[2].id, isAdmin: false },
     ]);
 
-    logger.info('✅ Created direct chats');
+    logger.info("✅ Created direct chats");
 
     // Create group chats
     const groupChat1 = await Chat.create({
-      name: 'Project Team',
+      name: "Project Team",
       isGroup: true,
     });
 
@@ -106,7 +109,7 @@ const seedDatabase = async () => {
     ]);
 
     const groupChat2 = await Chat.create({
-      name: 'Friends Forever',
+      name: "Friends Forever",
       isGroup: true,
     });
 
@@ -117,30 +120,30 @@ const seedDatabase = async () => {
       { chatId: groupChat2.id, userId: users[4].id, isAdmin: false },
     ]);
 
-    logger.info('✅ Created group chats');
+    logger.info("✅ Created group chats");
 
     // Create sample messages in direct chat 1
     const messages1 = await Message.bulkCreate([
       {
-        content: 'Hey Jane! How are you?',
+        content: "Hey Jane! How are you?",
         type: MessageType.TEXT,
         chatId: directChat1.id,
         senderId: users[0].id,
       },
       {
-        content: 'Hi John! I\'m doing great, thanks for asking!',
+        content: "Hi John! I'm doing great, thanks for asking!",
         type: MessageType.TEXT,
         chatId: directChat1.id,
         senderId: users[1].id,
       },
       {
-        content: 'Are we still on for the meeting tomorrow?',
+        content: "Are we still on for the meeting tomorrow?",
         type: MessageType.TEXT,
         chatId: directChat1.id,
         senderId: users[0].id,
       },
       {
-        content: 'Yes, absolutely! 10 AM sharp.',
+        content: "Yes, absolutely! 10 AM sharp.",
         type: MessageType.TEXT,
         chatId: directChat1.id,
         senderId: users[1].id,
@@ -149,7 +152,8 @@ const seedDatabase = async () => {
 
     // Create message statuses for direct chat 1
     for (const message of messages1) {
-      const recipientId = message.senderId === users[0].id ? users[1].id : users[0].id;
+      const recipientId =
+        message.senderId === users[0].id ? users[1].id : users[0].id;
       await MessageStatus.create({
         messageId: message.id,
         userId: recipientId,
@@ -162,31 +166,31 @@ const seedDatabase = async () => {
     // Create sample messages in group chat 1
     const groupMessages = await Message.bulkCreate([
       {
-        content: 'Good morning team!',
+        content: "Good morning team!",
         type: MessageType.TEXT,
         chatId: groupChat1.id,
         senderId: users[0].id,
       },
       {
-        content: 'Morning John!',
+        content: "Morning John!",
         type: MessageType.TEXT,
         chatId: groupChat1.id,
         senderId: users[1].id,
       },
       {
-        content: 'Hey everyone!',
+        content: "Hey everyone!",
         type: MessageType.TEXT,
         chatId: groupChat1.id,
         senderId: users[2].id,
       },
       {
-        content: 'Let\'s discuss the new project requirements',
+        content: "Let's discuss the new project requirements",
         type: MessageType.TEXT,
         chatId: groupChat1.id,
         senderId: users[0].id,
       },
       {
-        content: 'Sure, I have some ideas to share',
+        content: "Sure, I have some ideas to share",
         type: MessageType.TEXT,
         chatId: groupChat1.id,
         senderId: users[3].id,
@@ -212,20 +216,20 @@ const seedDatabase = async () => {
       }
     }
 
-    logger.info('✅ Created sample messages');
+    logger.info("✅ Created sample messages");
 
-    logger.info('🎉 Database seeding completed successfully!');
-    logger.info('Demo users:');
-    logger.info('  - john@example.com / password123');
-    logger.info('  - jane@example.com / password123');
-    logger.info('  - bob@example.com / password123');
-    logger.info('  - alice@example.com / password123');
-    logger.info('  - charlie@example.com / password123');
+    logger.info("🎉 Database seeding completed successfully!");
+    logger.info("Demo users:");
+    logger.info("  - john@example.com / password123");
+    logger.info("  - jane@example.com / password123");
+    logger.info("  - bob@example.com / password123");
+    logger.info("  - alice@example.com / password123");
+    logger.info("  - charlie@example.com / password123");
 
     await sequelize.close();
     process.exit(0);
   } catch (error) {
-    logger.error('❌ Database seeding failed:', error);
+    logger.error("❌ Database seeding failed:", error);
     await sequelize.close();
     process.exit(1);
   }

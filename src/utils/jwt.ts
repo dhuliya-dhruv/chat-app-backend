@@ -3,9 +3,9 @@
  * Implements access token and refresh token pattern
  */
 
-import jwt from 'jsonwebtoken';
-import { RefreshToken } from '../models';
-import { logger } from './logger';
+import jwt, { Secret } from "jsonwebtoken";
+import { RefreshToken } from "../models";
+import { logger } from "./logger";
 
 interface TokenPayload {
   userId: string;
@@ -19,12 +19,15 @@ interface TokenPayload {
 export const generateAccessToken = (payload: TokenPayload): string => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error('JWT_SECRET is not defined');
+    throw new Error("JWT_SECRET is not defined");
   }
-
-  return jwt.sign(payload, secret, {
-    expiresIn: process.env.JWT_ACCESS_EXPIRY || '15m',
-  });
+  return jwt.sign(
+    payload,
+    secret as string,
+    {
+      expiresIn: process.env.JWT_ACCESS_EXPIRY || "15m",
+    } as jwt.SignOptions
+  );
 };
 
 /**
@@ -33,12 +36,15 @@ export const generateAccessToken = (payload: TokenPayload): string => {
 export const generateRefreshToken = async (userId: string): Promise<string> => {
   const secret = process.env.JWT_REFRESH_SECRET;
   if (!secret) {
-    throw new Error('JWT_REFRESH_SECRET is not defined');
+    throw new Error("JWT_REFRESH_SECRET is not defined");
   }
-
-  const token = jwt.sign({ userId }, secret, {
-    expiresIn: process.env.JWT_REFRESH_EXPIRY || '7d',
-  });
+  const token = jwt.sign(
+    { userId },
+    secret as string,
+    {
+      expiresIn: process.env.JWT_REFRESH_EXPIRY || "7d",
+    } as jwt.SignOptions
+  );
 
   // Calculate expiry date
   const expiresAt = new Date();
@@ -60,14 +66,14 @@ export const generateRefreshToken = async (userId: string): Promise<string> => {
 export const verifyAccessToken = (token: string): TokenPayload => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error('JWT_SECRET is not defined');
+    throw new Error("JWT_SECRET is not defined");
   }
 
   try {
     return jwt.verify(token, secret) as TokenPayload;
   } catch (error) {
-    logger.error('Access token verification failed:', error);
-    throw new Error('Invalid or expired access token');
+    logger.error("Access token verification failed:", error);
+    throw new Error("Invalid or expired access token");
   }
 };
 
@@ -77,7 +83,7 @@ export const verifyAccessToken = (token: string): TokenPayload => {
 export const verifyRefreshToken = async (token: string): Promise<string> => {
   const secret = process.env.JWT_REFRESH_SECRET;
   if (!secret) {
-    throw new Error('JWT_REFRESH_SECRET is not defined');
+    throw new Error("JWT_REFRESH_SECRET is not defined");
   }
 
   try {
@@ -90,19 +96,19 @@ export const verifyRefreshToken = async (token: string): Promise<string> => {
     });
 
     if (!storedToken) {
-      throw new Error('Refresh token not found');
+      throw new Error("Refresh token not found");
     }
 
     if (storedToken.expiresAt < new Date()) {
       // Delete expired token
       await storedToken.destroy();
-      throw new Error('Refresh token expired');
+      throw new Error("Refresh token expired");
     }
 
     return decoded.userId;
   } catch (error) {
-    logger.error('Refresh token verification failed:', error);
-    throw new Error('Invalid or expired refresh token');
+    logger.error("Refresh token verification failed:", error);
+    throw new Error("Invalid or expired refresh token");
   }
 };
 
@@ -115,7 +121,7 @@ export const revokeRefreshToken = async (token: string): Promise<void> => {
       where: { token },
     });
   } catch (error) {
-    logger.error('Failed to revoke refresh token:', error);
+    logger.error("Failed to revoke refresh token:", error);
   }
 };
 
@@ -128,6 +134,6 @@ export const revokeAllUserTokens = async (userId: string): Promise<void> => {
       where: { userId },
     });
   } catch (error) {
-    logger.error('Failed to revoke all user tokens:', error);
+    logger.error("Failed to revoke all user tokens:", error);
   }
 };
